@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Available Rooms - Hotel Reservation</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/rooms}">Grand Horizon Hotel</a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link active" th:href="@{/rooms}">Browse Rooms</a>
+            <a class="nav-link" th:href="@{/my-reservations}">My Reservations</a>
+            <a class="nav-link" th:href="@{/profile}">Profile</a>
+            <a class="nav-link text-warning" th:href="@{/logout}">Logout (<span th:text="${user.username}"></span>)</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container my-4">
+    <h3 class="mb-3">Browse & Search Rooms</h3>
+
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <form th:action="@{/rooms}" method="get" class="card card-body shadow-sm mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Room Type</label>
+                <select name="type" class="form-select">
+                    <option value="ALL" th:selected="${selectedType == 'ALL'}">All Types</option>
+                    <option value="STANDARD" th:selected="${selectedType == 'STANDARD'}">Standard</option>
+                    <option value="DELUXE" th:selected="${selectedType == 'DELUXE'}">Deluxe (+10% Service)</option>
+                    <option value="SUITE" th:selected="${selectedType == 'SUITE'}">Suite (+20% Luxury)</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Max Price (LKR)</label>
+                <input type="number" name="maxPrice" class="form-control" th:value="${maxPrice}" placeholder="e.g. 20000">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Check-In Date</label>
+                <input type="date" name="checkIn" class="form-control" th:value="${checkIn}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Check-Out Date</label>
+                <input type="date" name="checkOut" class="form-control" th:value="${checkOut}">
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="row g-4">
+        <div class="col-md-4" th:each="room : ${rooms}">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="card-title mb-0">Room <span th:text="${room.roomNumber}"></span></h5>
+                        <span class="badge bg-info text-dark" th:text="${room.type}"></span>
+                    </div>
+                    <p class="card-text text-muted mb-1">Max Capacity: <strong th:text="${room.capacity}"></strong> Guests</p>
+                    <p class="card-text fs-5 fw-bold text-success mb-3">
+                        LKR <span th:text="${#numbers.formatDecimal(room.pricePerNight, 1, 'COMMA', 2, 'POINT')}"></span> / night
+                    </p>
+                    <a th:href="@{/reserve/{num}(num=${room.roomNumber}, checkIn=${checkIn}, checkOut=${checkOut})}"
+                       class="btn btn-outline-primary w-100">Select & Reserve</a>
+                </div>
+            </div>
+        </div>
+        <div th:if="${#lists.isEmpty(rooms)}" class="col-12">
+            <div class="alert alert-warning">No available rooms match your search criteria.</div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
